@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片字幕生成器 - 亮哥工具箱</title>
+    <style>
+        /* 基础样式：使用现代、干净的字体和背景色 */
+        :root {
+            --primary-color: #2ecc71;
+            --secondary-color: #3498db;
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: #0f172a;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .subtitle-desc {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+
+        /* 拖拽上传框：更现代的设计 */
+        .upload-box {
+            border: 2px dashed var(--secondary-color);
+            padding: 40px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            cursor: pointer;
+            background-color: #f0f9ff;
+            transition: all 0.3s ease;
+        }
+
+        .upload-box.dragover {
+            background-color: #e0f2fe;
+            border-color: #0369a1;
+            transform: scale(1.01);
+        }
+
+        .upload-box p {
+            margin: 0;
+            color: #0369a1;
+            font-weight: 500;
+        }
+
+        .upload-box span {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        /* 参数配置区 */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .config-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .config-item label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="number"] {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        input[type="color"] {
+            border: 1px solid var(--border-color);
+            width: 44px;
+            height: 38px;
+            padding: 2px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: white;
+        }
+
+        /* 文本框：增加焦点样式 */
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            box-sizing: border-box;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        /* 按钮：更饱满的视觉 */
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-generate {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-generate:hover {
+            background-color: #27ae60;
+            transform: translateY(-1px);
+        }
+
+        .btn-save {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-save:hover {
+            background-color: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        /* 预览区 */
+        .preview-section {
+            margin-top: 20px;
+        }
+
+        .preview-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #preview-container {
+            text-align: center;
+            border: 2px dashed #e2e8f0;
+            padding: 20px;
+            border-radius: 16px;
+            min-height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f1f5f9;
+            overflow: hidden;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            background: #000;
+        }
+
+        footer {
+            margin-top: 60px;
+            color: #94a3b8;
+            font-size: 13px;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 24px;
+        }
+
+        #file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>图片字幕生成器</h1>
+    <p class="subtitle-desc">上传底图并输入对白，自动生成电影感的长图字幕</p>
+
+    <!-- 文件上传区域 -->
+    <div class="upload-box" id="drop-zone" onclick="document.getElementById('file-input').click()">
+        <p id="upload-tip">点击这里或拖拽图片上传底图</p>
+        <span>支持 JPG, PNG, WebP 格式</span>
+        <input type="file" id="file-input" accept="image/*">
+    </div>
+
+    <!-- 配置项区域 -->
+    <div class="config-grid">
+        <div class="config-item">
+            <label>字幕高度 (px)</label>
+            <input type="number" id="sub-height" value="50" step="1">
+        </div>
+        <div class="config-item">
+            <label>字体大小 (px)</label>
+            <input type="number" id="font-size" value="24" step="1">
+        </div>
+        <div class="config-item">
+            <label>字体颜色</label>
+            <div class="input-wrapper">
+                <input type="color" id="font-color" value="#ffffff">
+            </div>
+        </div>
+        <div class="config-item">
+            <label>描边颜色</label>
+            <div class="input-wrapper">
+                <input type="color" id="outline-color" value="#000000">
+            </div>
+        </div>
+    </div>
+
+    <!-- 文本输入区域 -->
+    <textarea id="subtitles" placeholder="请输入对白内容，每一行将生成一个背景切割块...">别吵
+我在给自己写钓鱼网站呢
+对，这年头
+咱们猫咪都能自己写代码了</textarea>
+
+    <!-- 操作按钮 -->
+    <div class="button-group">
+        <button class="btn btn-generate" onclick="generateImage()">
+            <span>✨</span> 生成预览
+        </button>
+        <button class="btn btn-save" onclick="saveImage()">
+            <span>💾</span> 保存图片
+        </button>
+    </div>
+
+    <!-- 预览区域 -->
+    <div class="preview-section">
+        <div class="preview-title">🖼️ 实时预览</div>
+        <div id="preview-container">
+            <p style="color: #94a3b8;">上传图片后，这里将显示预览效果</p>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 亮哥工具箱 | 健医融合派 | 用提示词点亮 AI
+    </footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
