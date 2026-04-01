@@ -13,10 +13,18 @@ window.onload = function() {
     const fileInput = document.getElementById('file-input');
     const dropZone = document.getElementById('drop-zone');
     const subtitlesArea = document.getElementById('subtitles');
-    const configInputs = ['sub-height', 'font-size', 'font-color', 'outline-color'];
+    const configInputs = ['sub-height', 'font-size', 'font-color', 'outline-color', 'font-family'];
 
     // 1. 监听文件选择
     fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+    // 2. 监听数值同步显示 (滑动条)
+    document.getElementById('sub-height').addEventListener('input', (e) => {
+        document.getElementById('val-sub-height').innerText = e.target.value + 'px';
+    });
+    document.getElementById('font-size').addEventListener('input', (e) => {
+        document.getElementById('val-font-size').innerText = e.target.value + 'px';
+    });
 
     // 2. 监听拖拽上传
     dropZone.addEventListener('dragover', (e) => {
@@ -75,6 +83,7 @@ function generateImage() {
     const fontSize = parseInt(document.getElementById('font-size').value) || 24;
     const fontColor = document.getElementById('font-color').value;
     const outlineColor = document.getElementById('outline-color').value;
+    const fontFamily = document.getElementById('font-family').value;
     
     // 获取文字行
     const textLines = document.getElementById('subtitles').value.split('\n').filter(line => line.trim() !== '');
@@ -111,7 +120,7 @@ function generateImage() {
         }
 
         // 绘制文字样式
-        ctx.font = `bold ${fontSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx.font = `bold ${fontSize}px ${fontFamily}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
